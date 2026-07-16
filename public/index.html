@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Profile Management</title>
+
+    <script
+        async
+        crossorigin="anonymous"
+        data-clerk-publishable-key="pk_test_cmVhZHktcHVwLTIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+        src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
+    </script>
+</head>
+<body>
+
+    <h1>User Profile Management</h1>
+
+    <div id="auth-section"></div>
+
+    <script>
+
+        window.addEventListener("load", async () => {
+
+            await Clerk.load();
+
+            const authDiv =
+                document.getElementById("auth-section");
+
+            if (Clerk.user) {
+
+                authDiv.innerHTML = `
+                    <h3>Logged In</h3>
+
+                    <p>
+                        Name:
+                        ${Clerk.user.fullName || ""}
+                    </p>
+
+                    <p>
+                        Email:
+                        ${Clerk.user.primaryEmailAddress?.emailAddress || ""}
+                    </p>
+
+                    <hr>
+
+                    <input
+                        id="name"
+                        placeholder="Name"
+                    />
+
+                    <br><br>
+
+                    <input
+                        id="email"
+                        placeholder="Email"
+                    />
+
+                    <br><br>
+
+                    <textarea
+                        id="bio"
+                        placeholder="Bio">
+                    </textarea>
+
+                    <br><br>
+
+                    <button onclick="createProfile()">
+                        Create Profile
+                    </button>
+
+                    <button onclick="getProfile()">
+                        Get Profile
+                    </button>
+
+                    <button onclick="updateProfile()">
+                        Update Profile
+                    </button>
+
+                    <button onclick="deleteProfile()">
+                        Delete Profile
+                    </button>
+
+                    <br><br>
+
+                    <button onclick="logout()">
+                        Logout
+                    </button>
+
+                    <hr>
+
+                    <pre id="output"></pre>
+                `;
+
+            } else {
+
+                authDiv.innerHTML = `
+                    <button id="sign-in-btn">
+                        Sign In
+                    </button>
+
+                    <button id="sign-up-btn">
+                        Sign Up
+                    </button>
+                `;
+
+                document
+                    .getElementById("sign-in-btn")
+                    .onclick = () =>
+                        Clerk.openSignIn();
+
+                document
+                    .getElementById("sign-up-btn")
+                    .onclick = () =>
+                        Clerk.openSignUp();
+            }
+        });
+
+        async function logout() {
+            await Clerk.signOut();
+            location.reload();
+        }
+
+        async function getToken() {
+            return await Clerk.session.getToken();
+        }
+
+        async function createProfile() {
+
+            const token = await getToken();
+
+            const response = await fetch(
+                "/api/profile",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        name: document.getElementById("name").value,
+                        email: document.getElementById("email").value,
+                        bio: document.getElementById("bio").value
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            document.getElementById("output")
+                .textContent =
+                JSON.stringify(data, null, 2);
+        }
+
+        async function getProfile() {
+
+            const token = await getToken();
+
+            const response = await fetch(
+                "/api/profile",
+                {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            document.getElementById("output")
+                .textContent =
+                JSON.stringify(data, null, 2);
+
+            if (data.name)
+                document.getElementById("name").value = data.name;
+
+            if (data.email)
+                document.getElementById("email").value = data.email;
+
+            if (data.bio)
+                document.getElementById("bio").value = data.bio;
+        }
+
+        async function updateProfile() {
+
+            const token = await getToken();
+
+            const response = await fetch(
+                "/api/profile",
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        name: document.getElementById("name").value,
+                        email: document.getElementById("email").value,
+                        bio: document.getElementById("bio").value
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            document.getElementById("output")
+                .textContent =
+                JSON.stringify(data, null, 2);
+        }
+
+        async function deleteProfile() {
+
+            const token = await getToken();
+
+            const response = await fetch(
+                "/api/profile",
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            document.getElementById("output")
+                .textContent =
+                JSON.stringify(data, null, 2);
+        }
+
+    </script>
+
+</body>
+</html>

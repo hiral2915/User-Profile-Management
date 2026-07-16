@@ -1,0 +1,22 @@
+const express = require("express");
+
+const router = express.Router();
+
+const auth = require("../middleware/auth");
+
+const {
+  createProfile,
+  getProfile,
+  updateProfile,
+  deleteProfile,
+} = require("../controllers/profileController");
+
+router.post("/", auth, createProfile);
+
+router.get("/", auth, getProfile);
+
+router.put("/", auth, updateProfile);
+
+router.delete("/", auth, deleteProfile);
+
+module.exports = router;
